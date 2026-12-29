@@ -5,20 +5,16 @@ function TwoFactorAuth({ onNavigate, onVerifySuccess }) {
   const [code, setCode] = useState("");
   const [error, setError] = useState("");
 
-  const handleChange = (e) => {
-    const onlyDigits = e.target.value.replace(/\D/g, "").slice(0, 6);
-    setCode(onlyDigits);
-  };
-
   const handleSubmit = (e) => {
     e.preventDefault();
-    if (code.length !== 6) {
-      setError("Please enter the 6-digit code from Google Authenticator.");
+    const cleaned = code.trim();
+    if (cleaned.length !== 6) {
+      setError("Please enter a valid 6-digit verification code.");
       return;
     }
     setError("");
     if (onVerifySuccess) {
-      onVerifySuccess(code);
+      onVerifySuccess(cleaned);
     } else if (onNavigate) {
       onNavigate("dashboard");
     }
@@ -35,9 +31,9 @@ function TwoFactorAuth({ onNavigate, onVerifySuccess }) {
           <span className="auth-brand-name">Smart File Organizer</span>
         </div>
 
-        <h1 className="auth-title">Two-Factor Authentication</h1>
+        <h1 className="auth-title">Two-factor verification</h1>
         <p className="auth-subtitle">
-          Open Google Authenticator and enter the 6-digit verification code.
+          Enter the 6-digit code sent to your email or authenticator app.
         </p>
 
         <form className="auth-form" onSubmit={handleSubmit}>
@@ -45,16 +41,17 @@ function TwoFactorAuth({ onNavigate, onVerifySuccess }) {
 
           <div className="auth-field">
             <label className="auth-label" htmlFor="otp-code">
-              6-digit code
+              Verification code
             </label>
             <input
               id="otp-code"
               type="text"
               inputMode="numeric"
+              maxLength={6}
               className="auth-input auth-otp-input"
               placeholder="000000"
               value={code}
-              onChange={handleChange}
+              onChange={(e) => setCode(e.target.value.replace(/\D/g, ""))}
             />
           </div>
 
@@ -69,7 +66,7 @@ function TwoFactorAuth({ onNavigate, onVerifySuccess }) {
             className="auth-link"
             onClick={() => onNavigate && onNavigate("login")}
           >
-            Back to Sign in
+            Back to sign in
           </button>
         </div>
       </div>

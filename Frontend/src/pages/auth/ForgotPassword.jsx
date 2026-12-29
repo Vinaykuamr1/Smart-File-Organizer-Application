@@ -9,7 +9,7 @@ function ForgotPassword({ onNavigate }) {
   const handleSubmit = (e) => {
     e.preventDefault();
     if (!email) {
-      setError("Please enter your registered email address.");
+      setError("Please enter your email address.");
       return;
     }
     setError("");
@@ -27,56 +27,46 @@ function ForgotPassword({ onNavigate }) {
           <span className="auth-brand-name">Smart File Organizer</span>
         </div>
 
-        <h1 className="auth-title">Reset your password</h1>
+        <h1 className="auth-title">Reset password</h1>
         <p className="auth-subtitle">
-          Enter your email and we will send you a password reset link.
+          Enter your email and we will send you a link to reset your password.
         </p>
 
-        {submitted ? (
-          <div className="auth-form">
+        <form className="auth-form" onSubmit={handleSubmit}>
+          {error && <div className="auth-error">{error}</div>}
+          {submitted && (
             <div className="auth-success">
-              Reset instructions have been sent to {email}.
+              If an account exists for {email}, a reset link has been sent.
             </div>
-            <button
-              type="button"
-              className="auth-submit-btn"
-              onClick={() => onNavigate && onNavigate("login")}
-            >
-              Back to Sign in
-            </button>
+          )}
+
+          <div className="auth-field">
+            <label className="auth-label" htmlFor="forgot-email">
+              Email address
+            </label>
+            <input
+              id="forgot-email"
+              type="email"
+              className="auth-input"
+              placeholder="you@example.com"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+            />
           </div>
-        ) : (
-          <form className="auth-form" onSubmit={handleSubmit}>
-            {error && <div className="auth-error">{error}</div>}
 
-            <div className="auth-field">
-              <label className="auth-label" htmlFor="forgot-email">
-                Email address
-              </label>
-              <input
-                id="forgot-email"
-                type="email"
-                className="auth-input"
-                placeholder="you@example.com"
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-              />
-            </div>
-
-            <button type="submit" className="auth-submit-btn">
-              Send reset link
-            </button>
-          </form>
-        )}
+          <button type="submit" className="auth-submit-btn">
+            Send reset link
+          </button>
+        </form>
 
         <div className="auth-footer">
-          Remembered your password?{" "}
+          Remember your password?{" "}
           <button
             type="button"
             className="auth-link"
             onClick={() => onNavigate && onNavigate("login")}
           >
-            Sign in
+            Back to sign in
           </button>
         </div>
       </div>

@@ -1,5 +1,6 @@
 import React from "react";
 import "./Landing.css";
+import { Layers, Sparkles, Search, Share2 } from "lucide-react";
 
 const features = [
   {
@@ -10,7 +11,7 @@ const features = [
       "Get category suggestions for new files. Accept or dismiss each suggestion before anything changes.",
     badgeClass: "feature-icon-green",
     tagClass: "feature-tag-green",
-    symbol: "✦",
+    symbol: <Sparkles size={18} strokeWidth={1.8} />,
   },
   {
     id: "search",
@@ -20,7 +21,7 @@ const features = [
       "Search by name, tag, category, or file content, even when you don't remember the filename.",
     badgeClass: "feature-icon-blue",
     tagClass: "feature-tag-blue",
-    symbol: "⌕",
+    symbol: <Search size={18} strokeWidth={1.8} />,
   },
   {
     id: "sharing",
@@ -30,7 +31,7 @@ const features = [
       "Invite collaborators or copy a link, then choose who can view or edit a file.",
     badgeClass: "feature-icon-purple",
     tagClass: "feature-tag-purple",
-    symbol: "🔗",
+    symbol: <Share2 size={18} strokeWidth={1.8} />,
   },
 ];
 
@@ -79,7 +80,9 @@ function Landing({ onNavigate }) {
       <header className="landing-navbar">
         <div className="landing-container landing-nav-inner">
           <div className="landing-brand">
-            <div className="landing-logo-box">▤</div>
+            <div className="landing-logo-box">
+              <Layers size={20} strokeWidth={2} />
+            </div>
             <span className="landing-brand-name">Smart File Organizer</span>
           </div>
 
@@ -111,7 +114,9 @@ function Landing({ onNavigate }) {
       <section className="landing-hero">
         <div className="landing-container landing-hero-grid">
           <div className="landing-hero-copy">
-            <span className="landing-pill">✦ AI-ASSISTED FILE ORGANIZATION</span>
+            <span className="landing-pill">
+              <Sparkles size={13} strokeWidth={2} /> AI-ASSISTED FILE ORGANIZATION
+            </span>
             <h1 className="landing-hero-title">
               Less sorting.
               <br />
@@ -178,7 +183,9 @@ function Landing({ onNavigate }) {
 
             <div className="landing-preview-ai-bar">
               <div className="landing-preview-ai-left">
-                <span className="landing-preview-ai-icon">✦</span>
+                <span className="landing-preview-ai-icon">
+                  <Sparkles size={16} strokeWidth={2} />
+                </span>
                 <div>
                   <div className="landing-preview-ai-title">AI classification</div>
                   <div className="landing-preview-ai-sub">Suggested category: Documents</div>
