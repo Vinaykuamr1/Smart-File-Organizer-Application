@@ -71,8 +71,10 @@ export const signup = async (req,res) => {
             message: "Registration successful",
             token,
             user: {
+                id: user._id,
                 name: user.name,
-                email: user.email
+                email: user.email,
+                role: user.role
             }
         });
     } catch ( error) {
@@ -143,8 +145,10 @@ export const login = async (req,res) =>{
             message: "Login successful",
             token,
             user: {
+                id: user._id,
                 name: user.name,
-                email: user.email
+                email: user.email,
+                role: user.role
             }
         });
 
