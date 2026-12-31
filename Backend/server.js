@@ -3,6 +3,7 @@ import cors from 'cors';
 import 'dotenv/config';
 import connectDB from './config/db.js';
 import authRoutes from "./routes/authRoutes.js";
+import folderRoutes from "./routes/folderRoutes.js";
 
 const app = express();
 const port = process.env.PORT || 5000;
@@ -15,6 +16,8 @@ app.get("/",(req,res)=>{
 });
 
 app.use("/api/auth",authRoutes);
+
+app.use("/api/folders", folderRoutes);
 
 const startserver = async () => {
     try
