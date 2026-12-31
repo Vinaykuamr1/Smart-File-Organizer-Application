@@ -1,14 +1,10 @@
 import User from "../models/User.js";
 import bcrypt from "bcryptjs";
 import generateToken from "../utils/generateToken.js";
-import { OAuth2Client } from "google-auth-library";
 import nodemailer from "nodemailer";
 import crypto from "crypto";
+import admin from "../config/firebase.js";
 
-// gooogleClient to support the google login or signup
-const googleClient = new OAuth2Client(
-    process.env.GOOGLE_CLIENT_ID
-);
 
 // transport to send the opt to user email
 const transport = nodemailer.createTransport({
@@ -352,7 +348,8 @@ export const resetPassword = async (req, res) => {
     }
 };
 
-// Google login and signup 
+
+// Firebase Google login and signup
 export const googleLogin = async (req, res) => {
     try {
         const { credential } = req.body;
@@ -360,42 +357,40 @@ export const googleLogin = async (req, res) => {
         if (!credential) {
             return res.status(400).json({
                 success: false,
-                message: "Google credential is required"
+                message: "Firebase ID token is required"
             });
         }
 
-        // Verify the Google ID token.
-        const ticket = await googleClient.verifyIdToken({
-            idToken: credential,
-            audience: process.env.GOOGLE_CLIENT_ID
-        });
+        // Verify Firebase ID token
+        const decodedToken = await admin.auth().verifyIdToken(credential);
 
-        const payload = ticket.getPayload();
+        const {
+            uid,
+            email,
+            name,
+            email_verified
+        } = decodedToken;
 
-        if (!payload || !payload.sub || !payload.email) {
-            return res.status(401).json({
-                success: false,
-                message: "Invalid Google account"
-            });
-        }
-
-        if (!payload.email_verified) {
+        if (!email || !email_verified) {
             return res.status(401).json({
                 success: false,
                 message: "Google email is not verified"
             });
         }
 
+        const normalizedEmail = email.trim().toLowerCase();
+
+        // Find user using Firebase UID
         let user = await User.findOne({
-            googleId: payload.sub
+            googleId: uid
         });
 
+        // Check whether the user already exists using email
         if (!user) {
             const existingUser = await User.findOne({
-                email: payload.email.toLowerCase()
+                email: normalizedEmail
             });
 
-            // Do not automatically link an existing local account.
             if (existingUser) {
                 return res.status(409).json({
                     success: false,
@@ -403,15 +398,17 @@ export const googleLogin = async (req, res) => {
                 });
             }
 
+            // Create new user
             user = await User.create({
-                name: payload.name || "Google User",
-                email: payload.email.toLowerCase(),
-                googleId: payload.sub,
+                name: name || "Google User",
+                email: normalizedEmail,
+                googleId: uid,
                 authProvider: "google",
                 role: "user"
             });
         }
 
+        // Check whether account is active
         if (!user.isActive) {
             return res.status(403).json({
                 success: false,
@@ -419,9 +416,11 @@ export const googleLogin = async (req, res) => {
             });
         }
 
+        // Update last login
         user.lastLogin = new Date();
         await user.save();
 
+        // Generate your application JWT
         const token = generateToken(user._id);
 
         return res.status(200).json({
@@ -437,11 +436,11 @@ export const googleLogin = async (req, res) => {
         });
 
     } catch (error) {
-        console.error("Google Login Error:", error.message);
+        console.error("Firebase Google Login Error:", error.message);
 
         return res.status(401).json({
             success: false,
-            message: "Google authentication failed"
+            message: "Firebase authentication failed"
         });
     }
 };
