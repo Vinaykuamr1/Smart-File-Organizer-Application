@@ -1,0 +1,176 @@
+.upload-page {
+  padding: 28px 32px;
+  color: #111827;
+  background-color: #ffffff;
+  min-height: 100%;
+}
+
+.upload-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 24px;
+}
+
+.upload-eyebrow {
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: #6b7280;
+  margin-bottom: 6px;
+}
+
+.upload-title {
+  margin: 0;
+  font-size: 28px;
+  font-weight: 700;
+  color: #111827;
+}
+
+.upload-subtitle {
+  margin: 6px 0 0;
+  font-size: 14px;
+  color: #6b7280;
+}
+
+.upload-cancel-btn {
+  padding: 8px 16px;
+  border-radius: 8px;
+  border: 1px solid #d1d5db;
+  background-color: #ffffff;
+  color: #1f2937;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.upload-cancel-btn:hover {
+  background-color: #f9fafb;
+}
+
+.upload-card {
+  border: 1px solid #e5e7eb;
+  border-radius: 12px;
+  background-color: #ffffff;
+  padding: 20px;
+  margin-bottom: 20px;
+}
+
+.upload-options-row {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  margin-bottom: 18px;
+}
+
+.upload-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.upload-field label {
+  font-size: 12px;
+  font-weight: 600;
+  color: #374151;
+}
+
+.upload-field select,
+.upload-readonly-box {
+  padding: 10px 12px;
+  border-radius: 8px;
+  border: 1px solid #e5e7eb;
+  background-color: #f9fafb;
+  font-size: 13px;
+  color: #1f2937;
+  outline: none;
+}
+
+.upload-field select:focus {
+  border-color: #156f46;
+}
+
+.upload-dropzone {
+  border: 1.5px dashed #d1d5db;
+  border-radius: 12px;
+  background-color: #fafafa;
+  padding: 44px 20px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  transition: border-color 0.15s ease, background-color 0.15s ease;
+}
+
+.upload-dropzone.dragging {
+  border-color: #156f46;
+  background-color: #f0fdf4;
+}
+
+.upload-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  color: #156f46;
+  margin-bottom: 10px;
+}
+
+.upload-drop-title {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 700;
+  color: #111827;
+}
+
+.upload-drop-meta {
+  margin: 8px 0 18px;
+  font-size: 13px;
+  color: #6b7280;
+}
+
+.upload-browse-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 10px 18px;
+  border-radius: 8px;
+  background-color: #156f46;
+  color: #ffffff;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.upload-browse-btn:hover {
+  background-color: #115a39;
+}
+
+.upload-notice {
+  background-color: #e6f4ea;
+  border: 1px solid #bbf7d0;
+  border-radius: 10px;
+  padding: 16px 20px;
+}
+
+.upload-notice-title {
+  font-size: 14px;
+  font-weight: 700;
+  color: #14532d;
+  margin-bottom: 4px;
+}
+
+.upload-notice-text {
+  font-size: 13px;
+  color: #166534;
+}
+
+@media (max-width: 720px) {
+  .upload-options-row {
+    grid-template-columns: 1fr;
+  }
+}

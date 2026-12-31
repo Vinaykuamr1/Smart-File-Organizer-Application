@@ -1,0 +1,111 @@
+.wm-overlay {
+  position: fixed;
+  inset: 0;
+  background-color: rgba(17, 24, 39, 0.35);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  z-index: 1000;
+}
+
+.wm-card {
+  width: 100%;
+  max-width: 480px;
+  background-color: #ffffff;
+  border: 1px solid #e5e7eb;
+  border-radius: 16px;
+  padding: 24px;
+  box-shadow: 0 20px 40px rgba(17, 24, 39, 0.14);
+}
+
+.wm-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 16px;
+  margin-bottom: 18px;
+}
+
+.wm-title {
+  margin: 0;
+  font-size: 22px;
+  font-weight: 700;
+  color: #111827;
+}
+
+.wm-subtitle {
+  margin: 6px 0 0;
+  font-size: 13px;
+  color: #4b5563;
+}
+
+.wm-close-btn {
+  padding: 7px 14px;
+  border-radius: 8px;
+  border: 1px solid #d1d5db;
+  background-color: #ffffff;
+  color: #1f2937;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.wm-close-btn:hover {
+  background-color: #f9fafb;
+}
+
+.wm-body {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.wm-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.wm-field label {
+  font-size: 12px;
+  font-weight: 600;
+  color: #1f2937;
+}
+
+.wm-field input,
+.wm-readonly {
+  padding: 11px 14px;
+  border-radius: 8px;
+  border: 1px solid #e5e7eb;
+  background-color: #f3f4f6;
+  font-size: 14px;
+  color: #111827;
+  outline: none;
+}
+
+.wm-field input:focus {
+  border-color: #156f46;
+  background-color: #ffffff;
+}
+
+.wm-footer {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 6px;
+}
+
+.wm-primary-btn {
+  padding: 10px 20px;
+  border-radius: 8px;
+  border: none;
+  background-color: #115e43;
+  color: #ffffff;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.wm-primary-btn:hover {
+  background-color: #0d4b35;
+}
