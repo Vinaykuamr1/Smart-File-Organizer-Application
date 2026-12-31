@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import WorkspaceModal from "../../components/WorkspaceModal";
 import { downloadFile } from "../../utils/downloadFile";
 import {
@@ -111,18 +112,52 @@ function AllFiles() {
   const [selectedIds, setSelectedIds] = useState([]);
   const [activeFolder, setActiveFolder] = useState(null);
   const [openMenuId, setOpenMenuId] = useState(null);
+  const [menuPosition, setMenuPosition] = useState({ top: 0, left: 0 });
   const [modal, setModal] = useState(null);
   const menuRef = useRef(null);
+  const triggerRef = useRef(null);
 
   useEffect(() => {
+    if (!openMenuId) return;
+
     const handleClickOutside = (e) => {
-      if (menuRef.current && !menuRef.current.contains(e.target)) {
+      if (
+        menuRef.current &&
+        !menuRef.current.contains(e.target) &&
+        triggerRef.current &&
+        !triggerRef.current.contains(e.target)
+      ) {
         setOpenMenuId(null);
       }
     };
+
+    const handleClose = () => setOpenMenuId(null);
+
     document.addEventListener("mousedown", handleClickOutside);
-    return () => document.removeEventListener("mousedown", handleClickOutside);
-  }, []);
+    window.addEventListener("scroll", handleClose, true);
+    window.addEventListener("resize", handleClose);
+
+    return () => {
+      document.removeEventListener("mousedown", handleClickOutside);
+      window.removeEventListener("scroll", handleClose, true);
+      window.removeEventListener("resize", handleClose);
+    };
+  }, [openMenuId]);
+
+  const handleToggleMenu = (e, fileId) => {
+    e.stopPropagation();
+    if (openMenuId === fileId) {
+      setOpenMenuId(null);
+      return;
+    }
+    const rect = e.currentTarget.getBoundingClientRect();
+    triggerRef.current = e.currentTarget;
+    setMenuPosition({
+      top: rect.bottom + 6,
+      left: Math.max(8, rect.right - 160),
+    });
+    setOpenMenuId(fileId);
+  };
 
   const filteredFiles = useMemo(() => {
     return files.filter((file) => {
@@ -138,6 +173,8 @@ function AllFiles() {
       return matchesFolder && matchesCategory && matchesSearch;
     });
   }, [files, activeFolder, activeCategory, searchQuery]);
+
+  const activeMenuFile = files.find((f) => f.id === openMenuId) || null;
 
   const allSelected =
     filteredFiles.length > 0 &&
@@ -478,10 +515,7 @@ function AllFiles() {
                       <td className="muted-cell">{file.modified}</td>
                       <td className="muted-cell">{file.size}</td>
                       <td className="col-actions">
-                        <div
-                          className="action-menu-wrap"
-                          ref={openMenuId === file.id ? menuRef : null}
-                        >
+                        <div className="action-menu-wrap">
                           <button
                             type="button"
                             className="icon-btn"
@@ -501,51 +535,10 @@ function AllFiles() {
                             type="button"
                             className="icon-btn"
                             aria-label="More actions"
-                            onClick={() =>
-                              setOpenMenuId((prev) =>
-                                prev === file.id ? null : file.id
-                              )
-                            }
+                            onClick={(e) => handleToggleMenu(e, file.id)}
                           >
                             <MoreHorizontal size={16} />
                           </button>
-
-                          {openMenuId === file.id && (
-                            <div className="action-dropdown">
-                              <button
-                                type="button"
-                                className="action-dropdown-item"
-                                onClick={() => handleViewFile(file)}
-                              >
-                                <Eye size={14} />
-                                View
-                              </button>
-                              <button
-                                type="button"
-                                className="action-dropdown-item"
-                                onClick={() => handleEditFile(file)}
-                              >
-                                <Pencil size={14} />
-                                Edit
-                              </button>
-                              <button
-                                type="button"
-                                className="action-dropdown-item"
-                                onClick={() => handleDownloadFile(file)}
-                              >
-                                <Download size={14} />
-                                Download
-                              </button>
-                              <button
-                                type="button"
-                                className="action-dropdown-item danger"
-                                onClick={() => handleDeleteFile(file.id)}
-                              >
-                                <Trash2 size={14} />
-                                Delete
-                              </button>
-                            </div>
-                          )}
                         </div>
                       </td>
                     </tr>
@@ -569,59 +562,15 @@ function AllFiles() {
                       checked={selectedIds.includes(file.id)}
                       onChange={() => toggleSelect(file.id)}
                     />
-                    <div
-                      className="action-menu-wrap"
-                      ref={openMenuId === file.id ? menuRef : null}
-                    >
+                    <div className="action-menu-wrap">
                       <button
                         type="button"
                         className="icon-btn"
                         aria-label="More actions"
-                        onClick={() =>
-                          setOpenMenuId((prev) =>
-                            prev === file.id ? null : file.id
-                          )
-                        }
+                        onClick={(e) => handleToggleMenu(e, file.id)}
                       >
                         <MoreHorizontal size={16} />
                       </button>
-
-                      {openMenuId === file.id && (
-                        <div className="action-dropdown">
-                          <button
-                            type="button"
-                            className="action-dropdown-item"
-                            onClick={() => handleViewFile(file)}
-                          >
-                            <Eye size={14} />
-                            View
-                          </button>
-                          <button
-                            type="button"
-                            className="action-dropdown-item"
-                            onClick={() => handleEditFile(file)}
-                          >
-                            <Pencil size={14} />
-                            Edit
-                          </button>
-                          <button
-                            type="button"
-                            className="action-dropdown-item"
-                            onClick={() => handleDownloadFile(file)}
-                          >
-                            <Download size={14} />
-                            Download
-                          </button>
-                          <button
-                            type="button"
-                            className="action-dropdown-item danger"
-                            onClick={() => handleDeleteFile(file.id)}
-                          >
-                            <Trash2 size={14} />
-                            Delete
-                          </button>
-                        </div>
-                      )}
                     </div>
                   </div>
                   <div
@@ -649,6 +598,55 @@ function AllFiles() {
           Showing {filteredFiles.length} of {files.length} files
         </div>
       </section>
+
+      {activeMenuFile &&
+        createPortal(
+          <div
+            ref={menuRef}
+            className="action-dropdown"
+            style={{
+              position: "fixed",
+              top: menuPosition.top,
+              left: menuPosition.left,
+              right: "auto",
+              zIndex: 9999,
+            }}
+          >
+            <button
+              type="button"
+              className="action-dropdown-item"
+              onClick={() => handleViewFile(activeMenuFile)}
+            >
+              <Eye size={14} />
+              View
+            </button>
+            <button
+              type="button"
+              className="action-dropdown-item"
+              onClick={() => handleEditFile(activeMenuFile)}
+            >
+              <Pencil size={14} />
+              Edit
+            </button>
+            <button
+              type="button"
+              className="action-dropdown-item"
+              onClick={() => handleDownloadFile(activeMenuFile)}
+            >
+              <Download size={14} />
+              Download
+            </button>
+            <button
+              type="button"
+              className="action-dropdown-item danger"
+              onClick={() => handleDeleteFile(activeMenuFile.id)}
+            >
+              <Trash2 size={14} />
+              Delete
+            </button>
+          </div>,
+          document.body
+        )}
 
       {modal && (
         <WorkspaceModal
