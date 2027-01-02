@@ -1,5 +1,6 @@
 import React, { useState } from "react";
 import { Layers } from "lucide-react";
+import { signup } from "../../services/api";
 import "./Auth.css";
 
 function Register({ onNavigate, onRegisterSuccess }) {
@@ -7,8 +8,9 @@ function Register({ onNavigate, onRegisterSuccess }) {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
+  const [loading, setLoading] = useState(false);
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
     if (!name || !email || !password) {
       setError("Please fill in all fields.");
@@ -18,11 +20,33 @@ function Register({ onNavigate, onRegisterSuccess }) {
       setError("Password must be at least 8 characters long.");
       return;
     }
+
     setError("");
-    if (onRegisterSuccess) {
-      onRegisterSuccess({ name, email, role: "user" });
-    } else if (onNavigate) {
-      onNavigate("dashboard");
+    setLoading(true);
+
+    try {
+      const res = await signup({ name, email, password });
+      const data = res.data;
+
+      if (data.token) {
+        localStorage.setItem("token", data.token);
+      }
+
+      const userData = data.user || { name, email, role: data.role || "user" };
+
+      if (onRegisterSuccess) {
+        onRegisterSuccess(userData);
+      } else if (onNavigate) {
+        onNavigate("dashboard");
+      }
+    } catch (err) {
+      setError(
+        err.response?.data?.message ||
+          err.response?.data?.error ||
+          "Registration failed. Please try again."
+      );
+    } finally {
+      setLoading(false);
     }
   };
 
@@ -85,6 +109,7 @@ function Register({ onNavigate, onRegisterSuccess }) {
                 placeholder="Alex Morgan"
                 value={name}
                 onChange={(e) => setName(e.target.value)}
+                disabled={loading}
               />
             </div>
 
@@ -99,6 +124,7 @@ function Register({ onNavigate, onRegisterSuccess }) {
                 placeholder="alex@studio.example"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
+                disabled={loading}
               />
             </div>
 
@@ -113,14 +139,19 @@ function Register({ onNavigate, onRegisterSuccess }) {
                 placeholder="••••••••••••"
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
+                disabled={loading}
               />
               <span className="auth-hint">
                 Use at least 8 characters for your password.
               </span>
             </div>
 
-            <button type="submit" className="auth-btn-primary">
-              Create account
+            <button
+              type="submit"
+              className="auth-btn-primary"
+              disabled={loading}
+            >
+              {loading ? "Creating account..." : "Create account"}
             </button>
           </form>
 
