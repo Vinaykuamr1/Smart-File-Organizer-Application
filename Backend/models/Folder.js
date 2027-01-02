@@ -25,7 +25,7 @@ const folderschema = new mongoose.Schema({
 
     // No of files
     filecount: {
-        type: number,
+        type: Number,
         default: 0,
         min: 0
     }
