@@ -3,7 +3,7 @@ import bcrypt from "bcryptjs";
 import generateToken from "../utils/generateToken.js";
 import nodemailer from "nodemailer";
 import crypto from "crypto";
-import admin from "../config/firebase.js";
+import { auth } from "../config/firebase.js";
 
 
 // transport to send the opt to user email
@@ -362,7 +362,7 @@ export const googleLogin = async (req, res) => {
         }
 
         // Verify Firebase ID token
-        const decodedToken = await admin.auth().verifyIdToken(credential);
+        const decodedToken = await auth.verifyIdToken(credential);
 
         const {
             uid,
