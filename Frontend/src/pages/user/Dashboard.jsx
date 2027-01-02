@@ -29,6 +29,7 @@ import {
   Eye,
   Pencil,
   Download,
+  LogOut,
 } from "lucide-react";
 import AllFiles from "./AllFiles";
 import Recent from "./Recent";
@@ -139,9 +140,11 @@ function Dashboard({ user, onLogout }) {
   const [selectedIds, setSelectedIds] = useState([]);
   const [openMenuId, setOpenMenuId] = useState(null);
   const [showNotifications, setShowNotifications] = useState(false);
+  const [showUserMenu, setShowUserMenu] = useState(false);
   const [modal, setModal] = useState(null);
   const menuRef = useRef(null);
   const notifRef = useRef(null);
+  const userMenuRef = useRef(null);
 
   useEffect(() => {
     const handleClickOutside = (e) => {
@@ -150,6 +153,9 @@ function Dashboard({ user, onLogout }) {
       }
       if (notifRef.current && !notifRef.current.contains(e.target)) {
         setShowNotifications(false);
+      }
+      if (userMenuRef.current && !userMenuRef.current.contains(e.target)) {
+        setShowUserMenu(false);
       }
     };
     document.addEventListener("mousedown", handleClickOutside);
@@ -853,16 +859,60 @@ function Dashboard({ user, onLogout }) {
               )}
             </div>
 
-            <button
-              type="button"
-              className="studio-user-btn"
-              onClick={onLogout}
-              title="Sign out"
-            >
-              <span className="studio-avatar">{initial}</span>
-              <span>{displayName}</span>
-              <ChevronDown size={15} strokeWidth={2} />
-            </button>
+            <div style={{ position: "relative" }} ref={userMenuRef}>
+              <button
+                type="button"
+                className="studio-user-btn"
+                onClick={() => setShowUserMenu((prev) => !prev)}
+                aria-label="Profile menu"
+              >
+                <span className="studio-avatar">{initial}</span>
+                <span>{displayName}</span>
+                <ChevronDown size={15} strokeWidth={2} />
+              </button>
+
+              {showUserMenu && (
+                <div
+                  style={{
+                    position: "absolute",
+                    top: 44,
+                    right: 0,
+                    minWidth: 160,
+                    backgroundColor: "#ffffff",
+                    border: "1px solid #e4eae7",
+                    borderRadius: 10,
+                    boxShadow: "0 12px 28px rgba(0, 0, 0, 0.12)",
+                    padding: 6,
+                    zIndex: 50,
+                  }}
+                >
+                  <button
+                    type="button"
+                    className="action-dropdown-item danger"
+                    style={{
+                      width: "100%",
+                      display: "flex",
+                      alignItems: "center",
+                      gap: 8,
+                      padding: "8px 10px",
+                      borderRadius: 6,
+                      border: "none",
+                      background: "transparent",
+                      cursor: "pointer",
+                      fontSize: 13,
+                      fontWeight: 500,
+                    }}
+                    onClick={() => {
+                      setShowUserMenu(false);
+                      if (onLogout) onLogout();
+                    }}
+                  >
+                    <LogOut size={15} />
+                    Log out
+                  </button>
+                </div>
+              )}
+            </div>
           </div>
         </header>
 
