@@ -222,7 +222,7 @@ function Dashboard({ user, onLogout }) {
     setSelectedIds((prev) => prev.filter((item) => item !== id));
   };
 
-  const handleUploadComplete = (uploadedFiles, folder) => {
+  const handleUploadComplete = (uploadedFiles, folder, tags) => {
     const newEntries = uploadedFiles.map((uploaded, index) => {
       const ext =
         uploaded.name.split(".").pop()?.toUpperCase().slice(0, 3) || "FILE";
@@ -235,7 +235,7 @@ function Dashboard({ user, onLogout }) {
         name: uploaded.name,
         folder: folder || "Product",
         category,
-        tag: "Uploaded",
+        tag: tags?.trim() || "Uploaded",
         modified: "Just now",
         size: `${(uploaded.size / (1024 * 1024)).toFixed(2)} MB`,
         iconClass: isImage ? "icon-img" : isVideo ? "icon-vid" : "icon-doc",

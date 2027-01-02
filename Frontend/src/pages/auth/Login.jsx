@@ -69,96 +69,124 @@ function Login({ onNavigate, onLoginSuccess }) {
   };
 
   return (
-    <div className="auth-page">
-      <div className="auth-card">
+    <div className="auth-split">
+      <div className="auth-hero">
         <div
-          className="auth-brand"
+          className="auth-hero-brand"
           onClick={() => onNavigate && onNavigate("landing")}
         >
-          <div className="auth-logo-box">
-            <Layers size={18} strokeWidth={2.2} />
+          <div className="auth-hero-logo">
+            <Layers size={20} strokeWidth={2} />
           </div>
-          <span className="auth-brand-name">Smart File Organizer</span>
+          <span className="auth-hero-name">Smart File Organizer</span>
         </div>
 
-        <h1 className="auth-title">Sign in</h1>
-        <p className="auth-subtitle">
-          Enter your credentials to access your workspace.
-        </p>
+        <div className="auth-hero-content">
+          <div className="auth-hero-eyebrow">STUDIO WORKSPACE</div>
+          <h2 className="auth-hero-title">
+            Less sorting.
+            <br />
+            More finding.
+          </h2>
+          <p className="auth-hero-subtitle">
+            Upload, classify and share your files from one workspace. AI
+            suggestions help you find a home for every file.
+          </p>
+          <div className="auth-hero-pills">
+            <span className="auth-hero-pill">AI organization</span>
+            <span className="auth-hero-pill">Smart search</span>
+            <span className="auth-hero-pill">Sharing</span>
+          </div>
+        </div>
 
-        {error && <div className="auth-error">{error}</div>}
+        <div className="auth-hero-footer">
+          SMART FILE ORGANIZER / STUDIO WORKSPACE
+        </div>
+      </div>
 
-        <form className="auth-form" onSubmit={handleSubmit}>
-          <div className="auth-field">
-            <label className="auth-label" htmlFor="login-email">
-              Email address
-            </label>
-            <input
-              id="login-email"
-              type="email"
-              className="auth-input"
-              placeholder="you@example.com"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
+      <div className="auth-page">
+        <div className="auth-card">
+          <div className="auth-eyebrow">SIGN IN</div>
+
+          <h1 className="auth-title">Sign in</h1>
+          <p className="auth-subtitle">
+            Enter your credentials to access your workspace.
+          </p>
+
+          <form className="auth-form" onSubmit={handleSubmit}>
+            {error && <div className="auth-error">{error}</div>}
+
+            <div className="auth-field">
+              <label className="auth-label" htmlFor="login-email">
+                Email address
+              </label>
+              <input
+                id="login-email"
+                type="email"
+                className="auth-input"
+                placeholder="you@example.com"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                disabled={loading}
+              />
+            </div>
+
+            <div className="auth-field">
+              <label className="auth-label" htmlFor="login-password">
+                Password
+              </label>
+              <input
+                id="login-password"
+                type="password"
+                className="auth-input"
+                placeholder="••••••••••••"
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                disabled={loading}
+              />
+            </div>
+
+            <div className="auth-forgot-row">
+              <button
+                type="button"
+                className="auth-link"
+                onClick={() => onNavigate && onNavigate("forgot-password")}
+              >
+                Forgot password?
+              </button>
+            </div>
+
+            <button
+              type="submit"
+              className="auth-btn-primary"
               disabled={loading}
+            >
+              {loading ? "Signing in..." : "Sign in"}
+            </button>
+          </form>
+
+          <div className="auth-divider">
+            <span>or</span>
+          </div>
+
+          <div className="auth-google-wrap">
+            <GoogleLogin
+              onSuccess={handleGoogleSuccess}
+              onError={() => setError("Google sign-in failed.")}
+              width="388"
             />
           </div>
 
-          <div className="auth-field">
-            <label className="auth-label" htmlFor="login-password">
-              Password
-            </label>
-            <input
-              id="login-password"
-              type="password"
-              className="auth-input"
-              placeholder="••••••••••••"
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              disabled={loading}
-            />
-          </div>
-
-          <div className="auth-forgot-row">
+          <div className="auth-footer">
+            <span>Don&apos;t have an account?</span>
             <button
               type="button"
               className="auth-link"
-              onClick={() => onNavigate && onNavigate("forgot-password")}
+              onClick={() => onNavigate && onNavigate("register")}
             >
-              Forgot password?
+              Create account
             </button>
           </div>
-
-          <button
-            type="submit"
-            className="auth-submit-btn"
-            disabled={loading}
-          >
-            {loading ? "Signing in..." : "Sign in"}
-          </button>
-        </form>
-
-        <div className="auth-divider">
-          <span>or</span>
-        </div>
-
-        <div className="auth-google-wrap">
-          <GoogleLogin
-            onSuccess={handleGoogleSuccess}
-            onError={() => setError("Google sign-in failed.")}
-            width="368"
-          />
-        </div>
-
-        <div className="auth-footer">
-          Don&apos;t have an account?{" "}
-          <button
-            type="button"
-            className="auth-link"
-            onClick={() => onNavigate && onNavigate("register")}
-          >
-            Create account
-          </button>
         </div>
       </div>
     </div>
