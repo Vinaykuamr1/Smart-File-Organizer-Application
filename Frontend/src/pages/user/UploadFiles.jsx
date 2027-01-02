@@ -6,13 +6,14 @@ const folders = ["Product", "Design assets", "Finance", "Operations"];
 
 function UploadFiles({ onCancel, onUploadComplete }) {
   const [selectedFolder, setSelectedFolder] = useState("Product");
+  const [tags, setTags] = useState("");
   const [isDragging, setIsDragging] = useState(false);
 
   const handleFiles = (fileList) => {
     const uploaded = Array.from(fileList || []);
     if (!uploaded.length) return;
     if (onUploadComplete) {
-      onUploadComplete(uploaded, selectedFolder);
+      onUploadComplete(uploaded, selectedFolder, tags);
     } else if (onCancel) {
       onCancel();
     }
@@ -66,6 +67,18 @@ function UploadFiles({ onCancel, onUploadComplete }) {
             <div id="classification" className="upload-readonly-box">
               AI suggestions on
             </div>
+          </div>
+
+          <div className="upload-field">
+            <label htmlFor="upload-tags">Tags</label>
+            <input
+              id="upload-tags"
+              type="text"
+              className="upload-tags-input"
+              placeholder="e.g. Planning, Finance, Q4"
+              value={tags}
+              onChange={(e) => setTags(e.target.value)}
+            />
           </div>
         </div>
 

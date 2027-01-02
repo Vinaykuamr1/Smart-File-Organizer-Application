@@ -24,14 +24,15 @@ import {
   Tag,
   History,
   X,
+  Pin,
 } from "lucide-react";
 import "./AllFiles.css";
 
 const initialFolders = [
-  { id: "f1", name: "Product", count: 24, color: "#2563eb", bg: "#eff6ff" },
-  { id: "f2", name: "Design assets", count: 38, color: "#7c3aed", bg: "#f5f3ff" },
-  { id: "f3", name: "Finance", count: 16, color: "#d97706", bg: "#fffbeb" },
-  { id: "f4", name: "Operations", count: 12, color: "#0284c7", bg: "#f0f9ff" },
+  { id: "f1", name: "Product", count: 24, color: "#2563eb", bg: "#eff6ff", pinned: true },
+  { id: "f2", name: "Design assets", count: 38, color: "#7c3aed", bg: "#f5f3ff", pinned: false },
+  { id: "f3", name: "Finance", count: 16, color: "#d97706", bg: "#fffbeb", pinned: false },
+  { id: "f4", name: "Operations", count: 12, color: "#0284c7", bg: "#f0f9ff", pinned: false },
 ];
 
 const initialFiles = [
@@ -116,6 +117,8 @@ function AllFiles() {
   const [activeFolder, setActiveFolder] = useState(null);
   const [openMenuId, setOpenMenuId] = useState(null);
   const [menuPosition, setMenuPosition] = useState({ top: 0, left: 0 });
+  const [openFolderMenuId, setOpenFolderMenuId] = useState(null);
+  const [folderMenuPosition, setFolderMenuPosition] = useState({ top: 0, left: 0 });
   const [modal, setModal] = useState(null);
   const [previewFile, setPreviewFile] = useState(null);
   const [previewUrl, setPreviewUrl] = useState(null);
@@ -126,6 +129,8 @@ function AllFiles() {
   const [versionFile, setVersionFile] = useState(null);
   const menuRef = useRef(null);
   const triggerRef = useRef(null);
+  const folderMenuRef = useRef(null);
+  const folderTriggerRef = useRef(null);
 
   useEffect(() => {
     if (!previewFile || !previewFile.rawFile) {
@@ -138,10 +143,11 @@ function AllFiles() {
   }, [previewFile]);
 
   useEffect(() => {
-    if (!openMenuId) return;
+    if (!openMenuId && !openFolderMenuId) return;
 
     const handleClickOutside = (e) => {
       if (
+        openMenuId &&
         menuRef.current &&
         !menuRef.current.contains(e.target) &&
         triggerRef.current &&
@@ -149,9 +155,21 @@ function AllFiles() {
       ) {
         setOpenMenuId(null);
       }
+      if (
+        openFolderMenuId &&
+        folderMenuRef.current &&
+        !folderMenuRef.current.contains(e.target) &&
+        folderTriggerRef.current &&
+        !folderTriggerRef.current.contains(e.target)
+      ) {
+        setOpenFolderMenuId(null);
+      }
     };
 
-    const handleClose = () => setOpenMenuId(null);
+    const handleClose = () => {
+      setOpenMenuId(null);
+      setOpenFolderMenuId(null);
+    };
 
     document.addEventListener("mousedown", handleClickOutside);
     window.addEventListener("scroll", handleClose, true);
@@ -162,10 +180,47 @@ function AllFiles() {
       window.removeEventListener("scroll", handleClose, true);
       window.removeEventListener("resize", handleClose);
     };
-  }, [openMenuId]);
+  }, [openMenuId, openFolderMenuId]);
+
+  const sortedFolders = useMemo(() => {
+    return [...folders].sort(
+      (a, b) => Number(Boolean(b.pinned)) - Number(Boolean(a.pinned))
+    );
+  }, [folders]);
+
+  const activeMenuFolder =
+    folders.find((f) => f.id === openFolderMenuId) || null;
+
+  const handleToggleFolderMenu = (e, folderId) => {
+    e.stopPropagation();
+    setOpenMenuId(null);
+    if (openFolderMenuId === folderId) {
+      setOpenFolderMenuId(null);
+      return;
+    }
+    const rect = e.currentTarget.getBoundingClientRect();
+    folderTriggerRef.current = e.currentTarget;
+    setFolderMenuPosition({
+      top: rect.bottom + 6,
+      left: Math.max(8, rect.right - 150),
+    });
+    setOpenFolderMenuId(folderId);
+  };
+
+  const handleTogglePinFolder = (folderId) => {
+    setOpenFolderMenuId(null);
+    setFolders((prev) =>
+      prev.map((folder) =>
+        folder.id === folderId
+          ? { ...folder, pinned: !folder.pinned }
+          : folder
+      )
+    );
+  };
 
   const handleToggleMenu = (e, fileId) => {
     e.stopPropagation();
+    setOpenFolderMenuId(null);
     if (openMenuId === fileId) {
       setOpenMenuId(null);
       return;
@@ -270,8 +325,8 @@ function AllFiles() {
     setMoveTargetIds([]);
   };
 
-  const handleDeleteFolder = (e, folder) => {
-    e.stopPropagation();
+  const handleDeleteFolder = (folder) => {
+    setOpenFolderMenuId(null);
     setFolders((prev) => prev.filter((item) => item.id !== folder.id));
     if (activeFolder === folder.name) {
       setActiveFolder(null);
@@ -405,7 +460,7 @@ function AllFiles() {
             <span className="section-count">{folders.length} folders</span>
           </div>
           <div className="folders-grid">
-            {folders.map((folder) => (
+            {sortedFolders.map((folder) => (
               <div
                 key={folder.id}
                 className="folder-card"
@@ -418,30 +473,27 @@ function AllFiles() {
                   <Folder size={18} />
                 </div>
                 <div className="folder-info">
-                  <span className="folder-name">{folder.name}</span>
+                  <span className="folder-name" style={{ display: "inline-flex", alignItems: "center", gap: 6 }}>
+                    {folder.name}
+                    {folder.pinned && (
+                      <Pin
+                        size={12}
+                        style={{ color: "#0b5d44" }}
+                        fill="currentColor"
+                        aria-label="Pinned"
+                      />
+                    )}
+                  </span>
                   <span className="folder-meta">{folder.count} files</span>
                 </div>
-                <div style={{ display: "flex", alignItems: "center", gap: 4 }}>
-                  <button
-                    type="button"
-                    className="icon-btn"
-                    aria-label="Rename folder"
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      setModal({ mode: "rename-folder", target: folder });
-                    }}
-                  >
-                    <Pencil size={14} className="folder-more" />
-                  </button>
-                  <button
-                    type="button"
-                    className="icon-btn"
-                    aria-label="Delete folder"
-                    onClick={(e) => handleDeleteFolder(e, folder)}
-                  >
-                    <Trash2 size={14} className="folder-more" />
-                  </button>
-                </div>
+                <button
+                  type="button"
+                  className="icon-btn"
+                  aria-label="Folder options"
+                  onClick={(e) => handleToggleFolderMenu(e, folder.id)}
+                >
+                  <MoreHorizontal size={16} className="folder-more" />
+                </button>
               </div>
             ))}
           </div>
@@ -680,6 +732,53 @@ function AllFiles() {
           Showing {filteredFiles.length} of {files.length} files
         </div>
       </section>
+
+      {activeMenuFolder &&
+        createPortal(
+          <div
+            ref={folderMenuRef}
+            className="action-dropdown"
+            style={{
+              position: "fixed",
+              top: folderMenuPosition.top,
+              left: folderMenuPosition.left,
+              right: "auto",
+              zIndex: 9999,
+            }}
+          >
+            <button
+              type="button"
+              className="action-dropdown-item"
+              onClick={() => handleTogglePinFolder(activeMenuFolder.id)}
+            >
+              <Pin
+                size={14}
+                fill={activeMenuFolder.pinned ? "currentColor" : "none"}
+              />
+              {activeMenuFolder.pinned ? "Unpin" : "Pin"}
+            </button>
+            <button
+              type="button"
+              className="action-dropdown-item"
+              onClick={() => {
+                setOpenFolderMenuId(null);
+                setModal({ mode: "rename-folder", target: activeMenuFolder });
+              }}
+            >
+              <Pencil size={14} />
+              Rename
+            </button>
+            <button
+              type="button"
+              className="action-dropdown-item danger"
+              onClick={() => handleDeleteFolder(activeMenuFolder)}
+            >
+              <Trash2 size={14} />
+              Delete
+            </button>
+          </div>,
+          document.body
+        )}
 
       {activeMenuFile &&
         createPortal(
@@ -1130,6 +1229,7 @@ function AllFiles() {
                   count: 0,
                   color: "#15803d",
                   bg: "#f0fdf4",
+                  pinned: false,
                 },
                 ...prev,
               ]);
