@@ -4,7 +4,7 @@ import User from "../models/User.js";
 // checking the user is correct or not 
 const auth = async (req,res,next) => {
     try {
-        const authheader = req.body.authorization;
+        const authheader = req.headers.authorization;
         
         // checking is authheader is presnet or not 
         if(!authheader || !authheader.startsWith("Bearer "))
@@ -22,7 +22,7 @@ const auth = async (req,res,next) => {
         const decode = jwt.verify(token,process.env.JWT_SECRET);
 
         // identify the user is present or not active
-        const user = await User.findOne(decode.id);
+        const user = await User.findById(decode.id);
 
         if(!user || !user.isActive)
         {
