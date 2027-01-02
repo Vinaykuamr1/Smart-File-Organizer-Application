@@ -21,6 +21,8 @@ import {
   SlidersHorizontal,
   Eye,
   Pencil,
+  Tag,
+  X,
 } from "lucide-react";
 import "./AllFiles.css";
 
@@ -114,8 +116,24 @@ function AllFiles() {
   const [openMenuId, setOpenMenuId] = useState(null);
   const [menuPosition, setMenuPosition] = useState({ top: 0, left: 0 });
   const [modal, setModal] = useState(null);
+  const [previewFile, setPreviewFile] = useState(null);
+  const [previewUrl, setPreviewUrl] = useState(null);
+  const [moveTargetIds, setMoveTargetIds] = useState([]);
+  const [moveDestination, setMoveDestination] = useState("Product");
+  const [tagTargetFile, setTagTargetFile] = useState(null);
+  const [tagInput, setTagInput] = useState("");
   const menuRef = useRef(null);
   const triggerRef = useRef(null);
+
+  useEffect(() => {
+    if (!previewFile || !previewFile.rawFile) {
+      setPreviewUrl(null);
+      return;
+    }
+    const url = URL.createObjectURL(previewFile.rawFile);
+    setPreviewUrl(url);
+    return () => URL.revokeObjectURL(url);
+  }, [previewFile]);
 
   useEffect(() => {
     if (!openMenuId) return;
@@ -165,9 +183,14 @@ function AllFiles() {
       const matchesCategory =
         activeCategory === "All types" || file.category === activeCategory;
       const query = searchQuery.trim().toLowerCase();
+      const extension = file.name.includes(".")
+        ? file.name.split(".").pop().toLowerCase()
+        : "";
       const matchesSearch =
         !query ||
         file.name.toLowerCase().includes(query) ||
+        extension.includes(query.replace(/^\./, "")) ||
+        file.category.toLowerCase().includes(query) ||
         file.tag.toLowerCase().includes(query) ||
         file.folder.toLowerCase().includes(query);
       return matchesFolder && matchesCategory && matchesSearch;
@@ -204,12 +227,45 @@ function AllFiles() {
 
   const handleViewFile = (file) => {
     setOpenMenuId(null);
-    alert(`Viewing: ${file.name}\nFolder: ${file.folder}\nSize: ${file.size}`);
+    setPreviewFile(file);
   };
 
   const handleEditFile = (file) => {
     setOpenMenuId(null);
     setModal({ mode: "rename-file", target: file });
+  };
+
+  const handleOpenTagModal = (file) => {
+    setOpenMenuId(null);
+    setTagTargetFile(file);
+    setTagInput(file.tag || "");
+  };
+
+  const handleSaveTag = () => {
+    if (!tagTargetFile) return;
+    const trimmed = tagInput.trim() || "General";
+    setFiles((prev) =>
+      prev.map((f) => (f.id === tagTargetFile.id ? { ...f, tag: trimmed } : f))
+    );
+    setTagTargetFile(null);
+    setTagInput("");
+  };
+
+  const handleOpenMoveModal = (ids) => {
+    setOpenMenuId(null);
+    setMoveTargetIds(ids);
+    setMoveDestination(folders[0]?.name || "Product");
+  };
+
+  const handleConfirmMove = () => {
+    if (!moveTargetIds.length || !moveDestination) return;
+    setFiles((prev) =>
+      prev.map((f) =>
+        moveTargetIds.includes(f.id) ? { ...f, folder: moveDestination } : f
+      )
+    );
+    setSelectedIds([]);
+    setMoveTargetIds([]);
   };
 
   const handleDownloadFile = (file) => {
@@ -280,6 +336,8 @@ function AllFiles() {
     setFiles((prev) => [...newEntries, ...prev]);
     e.target.value = "";
   };
+
+  const isPdf = previewFile?.name?.toLowerCase().endsWith(".pdf");
 
   return (
     <div className="allfiles-page">
@@ -392,7 +450,7 @@ function AllFiles() {
               <Search size={15} className="search-icon" />
               <input
                 type="text"
-                placeholder="Search files or tags..."
+                placeholder="Search name, ext, category, tag..."
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
               />
@@ -428,7 +486,11 @@ function AllFiles() {
           <div className="bulk-bar">
             <span>{selectedIds.length} selected</span>
             <div className="bulk-actions">
-              <button type="button" className="bulk-btn">
+              <button
+                type="button"
+                className="bulk-btn"
+                onClick={() => handleOpenMoveModal(selectedIds)}
+              >
                 <FolderInput size={14} />
                 Move
               </button>
@@ -626,7 +688,23 @@ function AllFiles() {
               onClick={() => handleEditFile(activeMenuFile)}
             >
               <Pencil size={14} />
-              Edit
+              Rename
+            </button>
+            <button
+              type="button"
+              className="action-dropdown-item"
+              onClick={() => handleOpenTagModal(activeMenuFile)}
+            >
+              <Tag size={14} />
+              Edit tag
+            </button>
+            <button
+              type="button"
+              className="action-dropdown-item"
+              onClick={() => handleOpenMoveModal([activeMenuFile.id])}
+            >
+              <FolderInput size={14} />
+              Move
             </button>
             <button
               type="button"
@@ -644,6 +722,281 @@ function AllFiles() {
               <Trash2 size={14} />
               Delete
             </button>
+          </div>,
+          document.body
+        )}
+
+      {previewFile &&
+        createPortal(
+          <div
+            style={{
+              position: "fixed",
+              inset: 0,
+              backgroundColor: "rgba(15, 23, 42, 0.55)",
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "center",
+              zIndex: 10000,
+              padding: 20,
+            }}
+            onClick={() => setPreviewFile(null)}
+          >
+            <div
+              style={{
+                width: "100%",
+                maxWidth: 680,
+                backgroundColor: "#ffffff",
+                borderRadius: 14,
+                overflow: "hidden",
+                boxShadow: "0 20px 50px rgba(0, 0, 0, 0.25)",
+              }}
+              onClick={(e) => e.stopPropagation()}
+            >
+              <div
+                style={{
+                  display: "flex",
+                  alignItems: "center",
+                  justifyContent: "space-between",
+                  padding: "14px 18px",
+                  borderBottom: "1px solid #e5e7eb",
+                }}
+              >
+                <div>
+                  <div style={{ fontWeight: 700, fontSize: 15, color: "#111827" }}>
+                    {previewFile.name}
+                  </div>
+                  <div style={{ fontSize: 12, color: "#6b7280", marginTop: 2 }}>
+                    {previewFile.folder} · {previewFile.category} · {previewFile.size}
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  className="icon-btn"
+                  onClick={() => setPreviewFile(null)}
+                  aria-label="Close preview"
+                >
+                  <X size={18} />
+                </button>
+              </div>
+              <div
+                style={{
+                  padding: 20,
+                  display: "flex",
+                  flexDirection: "column",
+                  alignItems: "center",
+                  justifyContent: "center",
+                  minHeight: 260,
+                  backgroundColor: "#f9fafb",
+                }}
+              >
+                {previewUrl && previewFile.category === "Images" ? (
+                  <img
+                    src={previewUrl}
+                    alt={previewFile.name}
+                    style={{ maxWidth: "100%", maxHeight: 420, borderRadius: 8 }}
+                  />
+                ) : previewUrl && previewFile.category === "Videos" ? (
+                  <video
+                    src={previewUrl}
+                    controls
+                    style={{ maxWidth: "100%", maxHeight: 420, borderRadius: 8 }}
+                  />
+                ) : previewUrl && isPdf ? (
+                  <iframe
+                    src={previewUrl}
+                    title={previewFile.name}
+                    style={{ width: "100%", height: 420, border: "none", borderRadius: 8 }}
+                  />
+                ) : (
+                  <div style={{ textAlign: "center", color: "#4b5563" }}>
+                    <div
+                      className={`file-icon cat-${previewFile.category.toLowerCase()}`}
+                      style={{ width: 52, height: 52, margin: "0 auto 12px" }}
+                    >
+                      {getCategoryIcon(previewFile.category)}
+                    </div>
+                    <p style={{ margin: "0 0 6px", fontWeight: 600, color: "#111827" }}>
+                      {previewFile.name}
+                    </p>
+                    <p style={{ margin: 0, fontSize: 13, color: "#6b7280" }}>
+                      Modified: {previewFile.modified} · Tag: {previewFile.tag}
+                    </p>
+                    <p style={{ margin: "10px 0 0", fontSize: 12, color: "#9ca3af" }}>
+                      Upload a local image, video, or PDF to preview live content.
+                    </p>
+                  </div>
+                )}
+              </div>
+              <div
+                style={{
+                  display: "flex",
+                  justifyContent: "flex-end",
+                  gap: 10,
+                  padding: "12px 18px",
+                  borderTop: "1px solid #e5e7eb",
+                }}
+              >
+                <button
+                  type="button"
+                  className="btn-secondary"
+                  onClick={() => setPreviewFile(null)}
+                >
+                  Close
+                </button>
+                <button
+                  type="button"
+                  className="btn-primary"
+                  onClick={() => {
+                    const target = previewFile;
+                    setPreviewFile(null);
+                    handleDownloadFile(target);
+                  }}
+                >
+                  <Download size={15} />
+                  Download
+                </button>
+              </div>
+            </div>
+          </div>,
+          document.body
+        )}
+
+      {moveTargetIds.length > 0 &&
+        createPortal(
+          <div
+            style={{
+              position: "fixed",
+              inset: 0,
+              backgroundColor: "rgba(15, 23, 42, 0.5)",
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "center",
+              zIndex: 10000,
+              padding: 20,
+            }}
+            onClick={() => setMoveTargetIds([])}
+          >
+            <div
+              style={{
+                width: "100%",
+                maxWidth: 400,
+                backgroundColor: "#ffffff",
+                borderRadius: 12,
+                padding: 20,
+                boxShadow: "0 20px 50px rgba(0, 0, 0, 0.2)",
+              }}
+              onClick={(e) => e.stopPropagation()}
+            >
+              <h3 style={{ margin: "0 0 6px", fontSize: 16, color: "#111827" }}>
+                Move {moveTargetIds.length}{" "}
+                {moveTargetIds.length === 1 ? "file" : "files"}
+              </h3>
+              <p style={{ margin: "0 0 14px", fontSize: 13, color: "#6b7280" }}>
+                Choose a destination folder:
+              </p>
+              <select
+                value={moveDestination}
+                onChange={(e) => setMoveDestination(e.target.value)}
+                style={{
+                  width: "100%",
+                  padding: "9px 12px",
+                  borderRadius: 8,
+                  border: "1px solid #d1d5db",
+                  fontSize: 14,
+                  marginBottom: 16,
+                }}
+              >
+                {folders.map((folder) => (
+                  <option key={folder.id} value={folder.name}>
+                    {folder.name}
+                  </option>
+                ))}
+              </select>
+              <div style={{ display: "flex", justifyContent: "flex-end", gap: 8 }}>
+                <button
+                  type="button"
+                  className="btn-secondary"
+                  onClick={() => setMoveTargetIds([])}
+                >
+                  Cancel
+                </button>
+                <button
+                  type="button"
+                  className="btn-primary"
+                  onClick={handleConfirmMove}
+                >
+                  Move here
+                </button>
+              </div>
+            </div>
+          </div>,
+          document.body
+        )}
+
+      {tagTargetFile &&
+        createPortal(
+          <div
+            style={{
+              position: "fixed",
+              inset: 0,
+              backgroundColor: "rgba(15, 23, 42, 0.5)",
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "center",
+              zIndex: 10000,
+              padding: 20,
+            }}
+            onClick={() => setTagTargetFile(null)}
+          >
+            <div
+              style={{
+                width: "100%",
+                maxWidth: 380,
+                backgroundColor: "#ffffff",
+                borderRadius: 12,
+                padding: 20,
+                boxShadow: "0 20px 50px rgba(0, 0, 0, 0.2)",
+              }}
+              onClick={(e) => e.stopPropagation()}
+            >
+              <h3 style={{ margin: "0 0 6px", fontSize: 16, color: "#111827" }}>
+                Edit tag
+              </h3>
+              <p style={{ margin: "0 0 12px", fontSize: 13, color: "#6b7280" }}>
+                {tagTargetFile.name}
+              </p>
+              <input
+                type="text"
+                value={tagInput}
+                onChange={(e) => setTagInput(e.target.value)}
+                placeholder="e.g. Planning, Finance, Work"
+                style={{
+                  width: "100%",
+                  boxSizing: "border-box",
+                  padding: "9px 12px",
+                  borderRadius: 8,
+                  border: "1px solid #d1d5db",
+                  fontSize: 14,
+                  marginBottom: 16,
+                }}
+              />
+              <div style={{ display: "flex", justifyContent: "flex-end", gap: 8 }}>
+                <button
+                  type="button"
+                  className="btn-secondary"
+                  onClick={() => setTagTargetFile(null)}
+                >
+                  Cancel
+                </button>
+                <button
+                  type="button"
+                  className="btn-primary"
+                  onClick={handleSaveTag}
+                >
+                  Save tag
+                </button>
+              </div>
+            </div>
           </div>,
           document.body
         )}

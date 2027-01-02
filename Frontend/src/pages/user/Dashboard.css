@@ -7,12 +7,18 @@
 
 .studio-sidebar {
   width: 248px;
+  height: 100vh;
+  position: fixed;
+  top: 0;
+  left: 0;
+  overflow-y: auto;
   background-color: #0e221b;
   color: #ffffff;
   display: flex;
   flex-direction: column;
   padding: 20px 14px;
   flex-shrink: 0;
+  z-index: 20;
 }
 
 .studio-brand {
@@ -137,6 +143,7 @@
 
 .studio-main {
   flex: 1;
+  margin-left: 248px;
   display: flex;
   flex-direction: column;
   min-width: 0;
@@ -681,6 +688,12 @@
 
   .studio-sidebar {
     width: 100%;
+    height: auto;
+    position: relative;
+  }
+
+  .studio-main {
+    margin-left: 0;
   }
 
   .studio-content {
