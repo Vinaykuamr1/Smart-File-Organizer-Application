@@ -104,6 +104,24 @@ const INITIAL_FILES = [
   },
 ];
 
+const INITIAL_NOTIFICATIONS = [
+  {
+    id: 1,
+    text: "Storage is at 62% (31 GB of 50 GB used).",
+    time: "Just now",
+  },
+  {
+    id: 2,
+    text: "5 items are waiting in Smart review.",
+    time: "1 hour ago",
+  },
+  {
+    id: 3,
+    text: "Q3 product roadmap.pdf was updated today.",
+    time: "Today, 10:42 AM",
+  },
+];
+
 function renderFileIcon(iconType) {
   if (iconType === "img") return <ImageIcon size={16} strokeWidth={1.8} />;
   if (iconType === "vid") return <Film size={16} strokeWidth={1.8} />;
@@ -120,13 +138,18 @@ function Dashboard({ user, onLogout }) {
   const [viewMode, setViewMode] = useState("list");
   const [selectedIds, setSelectedIds] = useState([]);
   const [openMenuId, setOpenMenuId] = useState(null);
+  const [showNotifications, setShowNotifications] = useState(false);
   const [modal, setModal] = useState(null);
   const menuRef = useRef(null);
+  const notifRef = useRef(null);
 
   useEffect(() => {
     const handleClickOutside = (e) => {
       if (menuRef.current && !menuRef.current.contains(e.target)) {
         setOpenMenuId(null);
+      }
+      if (notifRef.current && !notifRef.current.contains(e.target)) {
+        setShowNotifications(false);
       }
     };
     document.addEventListener("mousedown", handleClickOutside);
@@ -137,9 +160,14 @@ function Dashboard({ user, onLogout }) {
   const initial = displayName.charAt(0).toUpperCase();
 
   const filteredFiles = files.filter((file) => {
-    const query = searchQuery.toLowerCase();
+    const query = searchQuery.trim().toLowerCase();
+    const extension = file.name.includes(".")
+      ? file.name.split(".").pop().toLowerCase()
+      : "";
     const matchesSearch =
+      !query ||
       file.name.toLowerCase().includes(query) ||
+      extension.includes(query.replace(/^\./, "")) ||
       file.folder.toLowerCase().includes(query) ||
       file.category.toLowerCase().includes(query) ||
       file.tag.toLowerCase().includes(query);
@@ -760,9 +788,71 @@ function Dashboard({ user, onLogout }) {
           </div>
 
           <div className="studio-topbar-right">
-            <button type="button" className="studio-icon-btn" title="Notifications">
-              <Bell size={17} strokeWidth={1.8} />
-            </button>
+            <div style={{ position: "relative" }} ref={notifRef}>
+              <button
+                type="button"
+                className="studio-icon-btn"
+                title="Notifications"
+                aria-label="Notifications"
+                onClick={() => setShowNotifications((prev) => !prev)}
+              >
+                <Bell size={17} strokeWidth={1.8} />
+              </button>
+
+              {showNotifications && (
+                <div
+                  style={{
+                    position: "absolute",
+                    top: 44,
+                    right: 0,
+                    width: 280,
+                    backgroundColor: "#ffffff",
+                    border: "1px solid #e4eae7",
+                    borderRadius: 10,
+                    boxShadow: "0 12px 28px rgba(0, 0, 0, 0.12)",
+                    padding: 12,
+                    zIndex: 50,
+                  }}
+                >
+                  <div
+                    style={{
+                      fontWeight: 700,
+                      fontSize: 13,
+                      color: "#11181c",
+                      marginBottom: 8,
+                    }}
+                  >
+                    Notifications
+                  </div>
+                  {INITIAL_NOTIFICATIONS.map((item, idx) => (
+                    <div
+                      key={item.id}
+                      style={{
+                        fontSize: 12,
+                        color: "#3a4641",
+                        padding: "8px 0",
+                        borderBottom:
+                          idx === INITIAL_NOTIFICATIONS.length - 1
+                            ? "none"
+                            : "1px solid #f0f3f1",
+                      }}
+                    >
+                      <div>{item.text}</div>
+                      <div
+                        style={{
+                          fontSize: 11,
+                          color: "#7d8984",
+                          marginTop: 2,
+                        }}
+                      >
+                        {item.time}
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+
             <button
               type="button"
               className="studio-user-btn"

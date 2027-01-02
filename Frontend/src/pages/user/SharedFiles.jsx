@@ -48,9 +48,21 @@ function SharedFiles() {
 
   const visibleItems = items.filter((item) => item.tab === activeTab);
 
-  const handleCopy = (id) => {
-    setCopiedId(id);
+  const handleCopy = (item) => {
+    const shareUrl = `${window.location.origin}/shared/${item.id}`;
+    if (navigator.clipboard) {
+      navigator.clipboard.writeText(shareUrl).catch(() => {});
+    }
+    setCopiedId(item.id);
     setTimeout(() => setCopiedId(null), 1500);
+  };
+
+  const handlePermissionChange = (id, newPermission) => {
+    setItems((prev) =>
+      prev.map((item) =>
+        item.id === id ? { ...item, permission: newPermission } : item
+      )
+    );
   };
 
   const handleRevoke = (id) => {
@@ -121,10 +133,34 @@ function SharedFiles() {
                     </td>
                     <td className="p-muted">{item.person}</td>
                     <td>
-                      <span className="p-badge blue">
-                        <Shield size={11} style={{ marginRight: 4 }} />
-                        {item.permission}
-                      </span>
+                      {activeTab === "byMe" ? (
+                        <select
+                          value={item.permission}
+                          onChange={(e) =>
+                            handlePermissionChange(item.id, e.target.value)
+                          }
+                          aria-label={`Permission for ${item.name}`}
+                          style={{
+                            padding: "5px 8px",
+                            borderRadius: 6,
+                            border: "1px solid #d1d5db",
+                            fontSize: 12,
+                            fontWeight: 500,
+                            color: "#111827",
+                            backgroundColor: "#ffffff",
+                            cursor: "pointer",
+                          }}
+                        >
+                          <option value="View">Can view</option>
+                          <option value="Download">Can download</option>
+                          <option value="Edit">Can edit</option>
+                        </select>
+                      ) : (
+                        <span className="p-badge blue">
+                          <Shield size={11} style={{ marginRight: 4 }} />
+                          {item.permission}
+                        </span>
+                      )}
                     </td>
                     <td>
                       <span
@@ -141,7 +177,7 @@ function SharedFiles() {
                         <button
                           type="button"
                           className="p-btn-secondary"
-                          onClick={() => handleCopy(item.id)}
+                          onClick={() => handleCopy(item)}
                         >
                           <Link2 size={13} />
                           {copiedId === item.id ? "Copied" : "Copy"}
