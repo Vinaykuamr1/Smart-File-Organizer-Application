@@ -22,6 +22,7 @@ import {
   Eye,
   Pencil,
   Tag,
+  History,
   X,
 } from "lucide-react";
 import "./AllFiles.css";
@@ -122,6 +123,7 @@ function AllFiles() {
   const [moveDestination, setMoveDestination] = useState("Product");
   const [tagTargetFile, setTagTargetFile] = useState(null);
   const [tagInput, setTagInput] = useState("");
+  const [versionFile, setVersionFile] = useState(null);
   const menuRef = useRef(null);
   const triggerRef = useRef(null);
 
@@ -268,6 +270,14 @@ function AllFiles() {
     setMoveTargetIds([]);
   };
 
+  const handleDeleteFolder = (e, folder) => {
+    e.stopPropagation();
+    setFolders((prev) => prev.filter((item) => item.id !== folder.id));
+    if (activeFolder === folder.name) {
+      setActiveFolder(null);
+    }
+  };
+
   const handleDownloadFile = (file) => {
     setOpenMenuId(null);
     setModal({ mode: "download", target: file });
@@ -411,17 +421,27 @@ function AllFiles() {
                   <span className="folder-name">{folder.name}</span>
                   <span className="folder-meta">{folder.count} files</span>
                 </div>
-                <button
-                  type="button"
-                  className="icon-btn"
-                  aria-label="Rename folder"
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    setModal({ mode: "rename-folder", target: folder });
-                  }}
-                >
-                  <MoreHorizontal size={16} className="folder-more" />
-                </button>
+                <div style={{ display: "flex", alignItems: "center", gap: 4 }}>
+                  <button
+                    type="button"
+                    className="icon-btn"
+                    aria-label="Rename folder"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      setModal({ mode: "rename-folder", target: folder });
+                    }}
+                  >
+                    <Pencil size={14} className="folder-more" />
+                  </button>
+                  <button
+                    type="button"
+                    className="icon-btn"
+                    aria-label="Delete folder"
+                    onClick={(e) => handleDeleteFolder(e, folder)}
+                  >
+                    <Trash2 size={14} className="folder-more" />
+                  </button>
+                </div>
               </div>
             ))}
           </div>
@@ -705,6 +725,17 @@ function AllFiles() {
             >
               <FolderInput size={14} />
               Move
+            </button>
+            <button
+              type="button"
+              className="action-dropdown-item"
+              onClick={() => {
+                setOpenMenuId(null);
+                setVersionFile(activeMenuFile);
+              }}
+            >
+              <History size={14} />
+              Version history
             </button>
             <button
               type="button"
@@ -994,6 +1025,85 @@ function AllFiles() {
                   onClick={handleSaveTag}
                 >
                   Save tag
+                </button>
+              </div>
+            </div>
+          </div>,
+          document.body
+        )}
+
+      {versionFile &&
+        createPortal(
+          <div
+            style={{
+              position: "fixed",
+              inset: 0,
+              backgroundColor: "rgba(15, 23, 42, 0.5)",
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "center",
+              zIndex: 10000,
+              padding: 20,
+            }}
+            onClick={() => setVersionFile(null)}
+          >
+            <div
+              style={{
+                width: "100%",
+                maxWidth: 440,
+                backgroundColor: "#ffffff",
+                borderRadius: 12,
+                padding: 20,
+                boxShadow: "0 20px 50px rgba(0, 0, 0, 0.2)",
+              }}
+              onClick={(e) => e.stopPropagation()}
+            >
+              <h3 style={{ margin: "0 0 4px", fontSize: 16, color: "#111827" }}>
+                Version history
+              </h3>
+              <p style={{ margin: "0 0 14px", fontSize: 13, color: "#6b7280" }}>
+                {versionFile.name}
+              </p>
+              {[
+                { v: "v3 (Current)", date: versionFile.modified, size: versionFile.size },
+                { v: "v2", date: "Dec 20, 2026", size: "2.2 MB" },
+                { v: "v1", date: "Dec 15, 2026", size: "1.9 MB" },
+              ].map((ver) => (
+                <div
+                  key={ver.v}
+                  style={{
+                    display: "flex",
+                    justifyContent: "space-between",
+                    alignItems: "center",
+                    padding: "10px 0",
+                    borderBottom: "1px solid #f3f4f6",
+                    fontSize: 13,
+                  }}
+                >
+                  <div>
+                    <div style={{ fontWeight: 600, color: "#111827" }}>{ver.v}</div>
+                    <div style={{ fontSize: 12, color: "#6b7280" }}>
+                      {ver.date} · {ver.size}
+                    </div>
+                  </div>
+                  {ver.v !== "v3 (Current)" && (
+                    <button
+                      type="button"
+                      className="btn-secondary"
+                      onClick={() => setVersionFile(null)}
+                    >
+                      Restore
+                    </button>
+                  )}
+                </div>
+              ))}
+              <div style={{ display: "flex", justifyContent: "flex-end", marginTop: 14 }}>
+                <button
+                  type="button"
+                  className="btn-primary"
+                  onClick={() => setVersionFile(null)}
+                >
+                  Done
                 </button>
               </div>
             </div>
