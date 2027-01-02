@@ -25,6 +25,7 @@ function AppRoutes({ user, onAuthSuccess, onLogout }) {
       login: "/login",
       register: "/register",
       forgot: "/forgot-password",
+      "forgot-password": "/forgot-password",
       twofactor: "/two-factor",
       dashboard: "/dashboard",
       allfiles: "/all-files",
