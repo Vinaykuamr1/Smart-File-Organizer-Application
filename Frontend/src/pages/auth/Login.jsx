@@ -1,9 +1,10 @@
 import React, { useState } from "react";
 import { GoogleLogin } from "@react-oauth/google";
+import { Layers } from "lucide-react";
 import { login, googleLogin } from "../../services/api";
 import "./Auth.css";
 
-function Login({ onNavigate }) {
+function Login({ onNavigate, onLoginSuccess }) {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
@@ -26,6 +27,7 @@ function Login({ onNavigate }) {
       }
       if (res.data?.user) {
         localStorage.setItem("user", JSON.stringify(res.data.user));
+        if (onLoginSuccess) onLoginSuccess(res.data.user);
       }
       if (onNavigate) onNavigate("dashboard");
     } catch (err) {
@@ -52,6 +54,7 @@ function Login({ onNavigate }) {
       }
       if (res.data?.user) {
         localStorage.setItem("user", JSON.stringify(res.data.user));
+        if (onLoginSuccess) onLoginSuccess(res.data.user);
       }
       if (onNavigate) onNavigate("dashboard");
     } catch (err) {
@@ -72,7 +75,9 @@ function Login({ onNavigate }) {
           className="auth-brand"
           onClick={() => onNavigate && onNavigate("landing")}
         >
-          <div className="auth-logo-box">▤</div>
+          <div className="auth-logo-box">
+            <Layers size={18} strokeWidth={2.2} />
+          </div>
           <span className="auth-brand-name">Smart File Organizer</span>
         </div>
 
@@ -114,14 +119,15 @@ function Login({ onNavigate }) {
             />
           </div>
 
-          <button
-            type="button"
-            className="auth-link"
-            style={{ alignSelf: "flex-end", marginBottom: "8px" }}
-            onClick={() => onNavigate && onNavigate("forgot-password")}
-          >
-            Forgot password?
-          </button>
+          <div className="auth-forgot-row">
+            <button
+              type="button"
+              className="auth-link"
+              onClick={() => onNavigate && onNavigate("forgot-password")}
+            >
+              Forgot password?
+            </button>
+          </div>
 
           <button
             type="submit"
@@ -132,16 +138,15 @@ function Login({ onNavigate }) {
           </button>
         </form>
 
-        <div
-          style={{
-            display: "flex",
-            justifyContent: "center",
-            marginTop: "16px",
-          }}
-        >
+        <div className="auth-divider">
+          <span>or</span>
+        </div>
+
+        <div className="auth-google-wrap">
           <GoogleLogin
             onSuccess={handleGoogleSuccess}
             onError={() => setError("Google sign-in failed.")}
+            width="368"
           />
         </div>
 
