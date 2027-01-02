@@ -1,6 +1,6 @@
 import mongoose from "mongoose";
 
-const folderschema = new mongoose.Schema({
+const folderSchema = new mongoose.Schema({
     // Folder name
     name: {
         type: String,
@@ -9,34 +9,34 @@ const folderschema = new mongoose.Schema({
         maxlength: 100
     },
 
-    // Owner of the folder 
+    // Owner of the folder
     owner: {
         type: mongoose.Schema.Types.ObjectId,
         ref: "User",
         required: true
     },
 
-    // Parent Folder
-    parentfolder: {
+    // Parent folder
+    parentFolder: {
         type: mongoose.Schema.Types.ObjectId,
         ref: "Folder",
-        required: true
+        default: null
     },
 
-    // No of files
-    filecount: {
+    // Number of files inside the folder
+    fileCount: {
         type: Number,
         default: 0,
         min: 0
     }
-})
+});
 
-// index to access the user folders fastly 
-folderschema.index({
+// index to access the user folders fastly
+folderSchema.index({
     owner: 1,
-    parentfolder: 1
-})
+    parentFolder: 1
+});
 
-const Folder = mongoose.model("Folder",folderschema);
+const Folder = mongoose.model("Folder", folderSchema);
 
 export default Folder;
